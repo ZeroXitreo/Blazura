@@ -1,0 +1,23 @@
+@page "/tooltip"
+@using Website.Components.Examples.Tooltip
+@using Website.Components.Shared
+@inject IWebHostEnvironment Env
+
+<PageTitle>Tooltip</PageTitle>
+
+<h1>Tooltip</h1>
+<p>
+    A <code>Tooltip</code> wraps any content and shows a floating panel when
+    the wrapped content is hovered or focused. The panel can display a title,
+    a description, and an optional image.
+</p>
+<p>
+    <code>ChildContent</code> is required. <code>Title</code>, <code>Description</code>,
+    and <code>ImageSrc</code> are optional. The <code>Anchor</code> parameter
+    controls which side of the content the tooltip appears on. <code>Top</code>,
+    <code>Bottom</code> (the default), <code>Left</code>, or <code>Right</code>.
+</p>
+
+<ExampleWrapper Folder="@(this.GetType().Name)" Type="typeof(TooltipExample)" />
+<ExampleWrapper Folder="@(this.GetType().Name)" Type="typeof(TooltipAnchorExample)" />
+<ExampleWrapper Folder="@(this.GetType().Name)" Type="typeof(TooltipImageExample)" />
