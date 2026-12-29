@@ -1,3 +1,4 @@
+using AwesomeAssertions;
 using Blazura.Components;
 using Blazura.Models;
 
@@ -14,11 +15,11 @@ public class BadgeTests : BunitContext
         );
 
         var badge = cut.Find(".Badge");
-        Assert.Contains("Badge", badge.ClassList);
-        Assert.Contains("TopRight", badge.ClassList);
-        Assert.Contains("Error", badge.ClassList);
-        Assert.Equal("3", badge.TextContent);
-        Assert.Equal("content", cut.Find("span").TextContent);
+        badge.ClassList.Should().Contain("Badge");
+        badge.ClassList.Should().Contain("TopRight");
+        badge.ClassList.Should().Contain("Error");
+        badge.TextContent.Should().Be("3");
+        cut.Find("span").TextContent.Should().Be("content");
     }
 
     [Fact]
@@ -33,11 +34,11 @@ public class BadgeTests : BunitContext
         );
 
         var badge = cut.Find(".Badge");
-        Assert.Contains("Badge", badge.ClassList);
-        Assert.Contains("hidden", badge.ClassList);
-        Assert.Contains("BottomLeft", badge.ClassList);
-        Assert.Contains("Success", badge.ClassList);
-        Assert.Equal("9", badge.TextContent);
+        badge.ClassList.Should().Contain("Badge");
+        badge.ClassList.Should().Contain("hidden");
+        badge.ClassList.Should().Contain("BottomLeft");
+        badge.ClassList.Should().Contain("Success");
+        badge.TextContent.Should().Be("9");
     }
 
     [Fact]
@@ -48,10 +49,10 @@ public class BadgeTests : BunitContext
         );
 
         var badge = cut.Find(".Badge");
-        Assert.Contains("Badge", badge.ClassList);
-        Assert.Contains("TopRight", badge.ClassList);
-        Assert.Contains("Error", badge.ClassList);
-        Assert.Equal("1", badge.TextContent);
-        Assert.Empty(cut.FindAll("span"));
+        badge.ClassList.Should().Contain("Badge");
+        badge.ClassList.Should().Contain("TopRight");
+        badge.ClassList.Should().Contain("Error");
+        badge.TextContent.Should().Be("1");
+        cut.FindAll("span").Should().BeEmpty();
     }
 }

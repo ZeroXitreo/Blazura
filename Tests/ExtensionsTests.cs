@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
+using AwesomeAssertions;
 using Blazura.Extensions;
 using Blazura;
 
@@ -10,38 +11,38 @@ public class StringExtensionTests
     [Fact]
     public void ToCapital_CapitalizesFirstLetter()
     {
-        Assert.Equal("Hello", "hello".ToCapital());
-        Assert.Equal("Hello", "Hello".ToCapital());
+        "hello".ToCapital().Should().Be("Hello");
+        "Hello".ToCapital().Should().Be("Hello");
     }
 
     [Fact]
     public void ToCapital_EmptyOrWhitespace_ReturnsUnchanged()
     {
-        Assert.Equal("", "".ToCapital());
-        Assert.Equal("   ", "   ".ToCapital());
+        "".ToCapital().Should().Be("");
+        "   ".ToCapital().Should().Be("   ");
         string? nullString = null;
-        Assert.Null(nullString.ToCapital());
+        nullString!.ToCapital().Should().BeNull();
     }
 
     [Fact]
     public void ToAllCapital_CapitalizesEachWord()
     {
-        Assert.Equal("Hello World", "hello world".ToAllCapital());
+        "hello world".ToAllCapital().Should().Be("Hello World");
     }
 
     [Fact]
     public void ToAllCapital_IgnoredWordsStayLowercase()
     {
-        Assert.Equal("Hello and World", "hello and world".ToAllCapital(["and"]));
-        Assert.Equal("Hello World", "hello world".ToAllCapital());
+        "hello and world".ToAllCapital(["and"]).Should().Be("Hello and World");
+        "hello world".ToAllCapital().Should().Be("Hello World");
     }
 
     [Fact]
     public void Join_JoinsWithSeparator()
     {
-        Assert.Equal("a,b,c", new[] { "a", "b", "c" }.Join(','));
-        Assert.Equal("a-b", new[] { "a", "b" }.Join('-'));
-        Assert.Equal("", Array.Empty<string>().Join(','));
+        new[] { "a", "b", "c" }.Join(',').Should().Be("a,b,c");
+        new[] { "a", "b" }.Join('-').Should().Be("a-b");
+        Array.Empty<string>().Join(',').Should().Be("");
     }
 }
 
@@ -50,36 +51,36 @@ public class IntExtensionTests
     [Fact]
     public void ToSimple_SmallNumber_ReturnsPlain()
     {
-        Assert.Equal("1000", 1000.ToSimple());
-        Assert.Equal("42", 42.ToSimple());
-        Assert.Equal("0", 0.ToSimple());
+        1000.ToSimple().Should().Be("1000");
+        42.ToSimple().Should().Be("42");
+        0.ToSimple().Should().Be("0");
     }
 
     [Fact]
     public void ToSimple_Thousands_ReturnsK()
     {
         var separator = CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator;
-        Assert.Equal($"18{separator}4k", 18420.ToSimple());
-        Assert.Equal("2k", 2000.ToSimple());
+        18420.ToSimple().Should().Be($"18{separator}4k");
+        2000.ToSimple().Should().Be("2k");
     }
 
     [Fact]
     public void ToSimple_InvariantCulture_UsesDot()
     {
-        Assert.Equal("18.4k", 18420.ToSimple(CultureInfo.InvariantCulture));
+        18420.ToSimple(CultureInfo.InvariantCulture).Should().Be("18.4k");
     }
 
     [Fact]
     public void ToSimple_Millions_ReturnsM()
     {
-        Assert.Equal("1m", 1000000.ToSimple());
+        1000000.ToSimple().Should().Be("1m");
     }
 
     [Fact]
     public void ToSimple_Culture_CanBeChanged()
     {
-        Assert.Equal("18,4k", 18420.ToSimple(new CultureInfo("de-DE")));
-        Assert.Equal("18.4k", 18420.ToSimple(new CultureInfo("en-US")));
+        18420.ToSimple(new CultureInfo("de-DE")).Should().Be("18,4k");
+        18420.ToSimple(new CultureInfo("en-US")).Should().Be("18.4k");
     }
 }
 
@@ -88,25 +89,25 @@ public class TimeSpanExtensionTests
     [Fact]
     public void ToSimple_Days()
     {
-        Assert.Equal("3 days ago", TimeSpan.FromDays(3).ToSimple());
+        TimeSpan.FromDays(3).ToSimple().Should().Be("3 days ago");
     }
 
     [Fact]
     public void ToSimple_Hours()
     {
-        Assert.Equal("5 hrs ago", TimeSpan.FromHours(5).ToSimple());
+        TimeSpan.FromHours(5).ToSimple().Should().Be("5 hrs ago");
     }
 
     [Fact]
     public void ToSimple_Minutes()
     {
-        Assert.Equal("42 min ago", TimeSpan.FromMinutes(42).ToSimple());
+        TimeSpan.FromMinutes(42).ToSimple().Should().Be("42 min ago");
     }
 
     [Fact]
     public void ToSimple_Seconds()
     {
-        Assert.Equal("9 sec ago", TimeSpan.FromSeconds(9).ToSimple());
+        TimeSpan.FromSeconds(9).ToSimple().Should().Be("9 sec ago");
     }
 }
 
@@ -115,14 +116,14 @@ public class DateOnlyExtensionTests
     [Fact]
     public void ToSimple_Today()
     {
-        Assert.Equal("today", DateOnly.FromDateTime(DateTime.UtcNow).ToSimple());
+        DateOnly.FromDateTime(DateTime.UtcNow).ToSimple().Should().Be("today");
     }
 
     [Fact]
     public void ToSimple_PastDays()
     {
-        Assert.Equal("3 days ago", DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-3)).ToSimple());
-        Assert.Equal("1 day ago", DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-1)).ToSimple());
+        DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-3)).ToSimple().Should().Be("3 days ago");
+        DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-1)).ToSimple().Should().Be("1 day ago");
     }
 }
 
@@ -137,12 +138,12 @@ public class DisplayNameHelperTests
     [Fact]
     public void GetDisplayName_UsesDisplayAttribute()
     {
-        Assert.Equal("Friendly name", DisplayNameHelper.GetDisplayName(() => new Sample().Property));
+        DisplayNameHelper.GetDisplayName(() => new Sample().Property).Should().Be("Friendly name");
     }
 
     [Fact]
     public void GetDisplayName_AppliesFormat()
     {
-        Assert.Equal("FRIENDLY NAME", DisplayNameHelper.GetDisplayName(() => new Sample().Property, s => s.ToUpper()));
+        DisplayNameHelper.GetDisplayName(() => new Sample().Property, s => s.ToUpper()).Should().Be("FRIENDLY NAME");
     }
 }

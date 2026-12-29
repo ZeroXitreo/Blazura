@@ -8,11 +8,11 @@
             <span>trigger</span>
         </Tooltip>);
 
-        Assert.Contains("TooltipTitle", cut.Find(".TooltipTitle").ClassList);
-        Assert.Equal("Heading", cut.Find(".TooltipTitle").TextContent);
-        Assert.Contains("TooltipDescription", cut.Find(".TooltipDescription").ClassList);
-        Assert.Equal("Details", cut.Find(".TooltipDescription").TextContent);
-        Assert.Contains("Bottom", cut.Find(".TooltipAnchor").ClassList);
+        cut.Find(".TooltipTitle").ClassList.Should().Contain("TooltipTitle");
+        cut.Find(".TooltipTitle").TextContent.Should().Be("Heading");
+        cut.Find(".TooltipDescription").ClassList.Should().Contain("TooltipDescription");
+        cut.Find(".TooltipDescription").TextContent.Should().Be("Details");
+        cut.Find(".TooltipAnchor").ClassList.Should().Contain("Bottom");
     }
 
     [Fact]
@@ -22,8 +22,8 @@
             <span>trigger</span>
         </Tooltip>);
 
-        Assert.Contains("Top", cut.Find(".TooltipAnchor").ClassList);
-        Assert.Equal("Heading", cut.Find(".TooltipTitle").TextContent);
+        cut.Find(".TooltipAnchor").ClassList.Should().Contain("Top");
+        cut.Find(".TooltipTitle").TextContent.Should().Be("Heading");
     }
 
     [Fact]
@@ -34,8 +34,8 @@
         </Tooltip>);
 
         var image = cut.Find(".TooltipImage");
-        Assert.Equal("/images/img.png", image.GetAttribute("src"));
-        Assert.Equal("Heading", cut.Find(".TooltipTitle").TextContent);
+        image.GetAttribute("src").Should().Be("/images/img.png");
+        cut.Find(".TooltipTitle").TextContent.Should().Be("Heading");
     }
 
     [Fact]
@@ -45,8 +45,8 @@
             <span>trigger</span>
         </Tooltip>);
 
-        Assert.Empty(cut.FindAll(".TooltipTitle"));
-        Assert.Empty(cut.FindAll(".TooltipDescription"));
-        Assert.Equal("trigger", cut.Find(".Tooltip div").TextContent);
+        cut.FindAll(".TooltipTitle").Should().BeEmpty();
+        cut.FindAll(".TooltipDescription").Should().BeEmpty();
+        cut.Find(".Tooltip div").TextContent.Should().Be("trigger");
     }
 }
