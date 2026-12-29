@@ -15,13 +15,7 @@ public class BlazorCookieChangePasswordMiddleware<T>(RequestDelegate next) where
             bool success = await ChangePasswordAsync(userManager, token);
             if (success)
             {
-                var localPath = $"{context.Request.PathBase}{context.Request.Path}";
-                if (string.IsNullOrWhiteSpace(localPath) || !localPath.StartsWith('/'))
-                {
-                    localPath = "/";
-                }
-
-                context.Response.Redirect(localPath);
+                context.Response.Redirect("/");
                 return;
             }
         }
