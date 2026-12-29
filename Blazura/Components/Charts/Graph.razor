@@ -1,0 +1,181 @@
+﻿@using System.Globalization
+@using Microsoft.JSInterop
+
+@inject IJSRuntime JSRuntime
+
+<div class="Graph" id="graph-@this.GetHashCode()" style="aspect-ratio: @AspectRatioText">
+    <svg viewBox="-1 -1 102 113" preserveAspectRatio="none">
+
+        <defs>
+            <linearGradient id="@GradientId" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.25" />
+                <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.00" />
+            </linearGradient>
+
+            <linearGradient id="@DimGradientId" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#8a8a8a" stop-opacity="0.12" />
+                <stop offset="100%" stop-color="#8a8a8a" stop-opacity="0.00" />
+            </linearGradient>
+
+            <linearGradient class="graph-fade-gradient" id="@FadeGradientId" gradientUnits="userSpaceOnUse" x1="0"
+                            y1="0" x2="101" y2="0">
+                <stop offset="0%" stop-color="black" />
+                <stop offset="25%" stop-color="white" />
+                <stop offset="75%" stop-color="white" />
+                <stop offset="100%" stop-color="black" />
+            </linearGradient>
+
+            <radialGradient class="graph-hole-gradient" id="@HoleGradientId" gradientUnits="userSpaceOnUse" cx="0"
+                            cy="0" r="0">
+                <stop offset="0%" stop-color="black" stop-opacity="1" />
+                <stop offset="100%" stop-color="black" stop-opacity="0" />
+            </radialGradient>
+
+            <mask id="@GradientMaskId" maskUnits="userSpaceOnUse" x="-100" y="-100" width="10000" height="10000">
+                <rect x="-100" y="-100" width="10000" height="10000" fill="url(#@FadeGradientId)" />
+                <circle class="graph-hover-mask-hole" cx="0" cy="0" r="0" fill="url(#@HoleGradientId)" />
+            </mask>
+
+            <mask id="@HoverDotMaskId" maskUnits="userSpaceOnUse" x="-100" y="-100" width="10000" height="10000">
+                <rect x="-100" y="-100" width="10000" height="10000" fill="white" />
+                <circle class="graph-hover-mask-hole" cx="0" cy="0" r="0" fill="url(#@HoleGradientId)" />
+            </mask>
+
+            <linearGradient class="graph-line-gradient" id="@HoverLineGradientId" gradientUnits="userSpaceOnUse" x1="0"
+                            y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.00" />
+                <stop offset="25%" stop-color="var(--accent)" stop-opacity="0.8" />
+                <stop offset="75%" stop-color="var(--accent)" stop-opacity="0.8" />
+                <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.00" />
+            </linearGradient>
+
+            <clipPath id="@HoverLineClipId">
+                <rect class="graph-line-clip" x="-2" y="-2" width="10000" height="10000" />
+            </clipPath>
+
+            <clipPath id="@HoverGradientClipId">
+                <rect class="graph-gradient-clip" x="-2" y="-2" width="10000" height="10000" />
+            </clipPath>
+
+            <clipPath id="@HoverDimClipId">
+                <rect class="graph-line-dim-clip" x="0" y="-2" width="0" height="10000" />
+            </clipPath>
+
+            <clipPath id="@HoverGradientDimClipId">
+                <rect class="graph-gradient-dim-clip" x="0" y="-2" width="0" height="10000" />
+            </clipPath>
+        </defs>
+
+        <path class="graph-gradient-path" d="" fill="url(#@GradientId)" stroke="none" mask="url(#@GradientMaskId)"
+              clip-path="url(#@HoverGradientClipId)" />
+
+        <path class="graph-gradient-dim-path" d="" fill="url(#@DimGradientId)" stroke="none"
+              mask="url(#@GradientMaskId)" clip-path="url(#@HoverGradientDimClipId)" display="none" />
+
+        <path class="graph-line-path" d="" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round"
+              stroke-linecap="round" clip-path="url(#@HoverLineClipId)" mask="url(#@HoverDotMaskId)" />
+
+        <path class="graph-line-dim-path" d="" fill="none" stroke="#8a8a8a" stroke-width="3" stroke-linejoin="round"
+              stroke-linecap="round" clip-path="url(#@HoverDimClipId)" display="none" opacity="0.5"
+              mask="url(#@HoverDotMaskId)" />
+
+        <g class="graph-hover" display="none">
+            <line class="graph-hover-line" x1="0" y1="0" x2="0" y2="0" stroke="url(#@HoverLineGradientId)"
+                  stroke-width="2" stroke-dasharray="4 4" mask="url(#@HoverDotMaskId)" />
+            <circle class="graph-hover-point" cx="0" cy="0" r="7" />
+            <text class="graph-hover-x-label" x="0" y="0" text-anchor="start" font-size="14" />
+            <text class="graph-hover-y-label" x="0" y="0" text-anchor="end" font-size="14" />
+        </g>
+
+        <g class="graph-y-ticks"></g>
+
+        <g class="graph-x-ticks"></g>
+    </svg>
+</div>
+
+@code {
+    [Parameter]
+    public List<KeyValuePair<string, double>>? Data { get; set; }
+
+    [Parameter]
+    public Func<string, bool, string>? LabelFormatter { get; set; }
+
+    [Parameter]
+    public double AspectRatio { get; set; } = 2;
+
+    [Parameter]
+    public bool YAxisLabels { get; set; } = true;
+
+    [Parameter]
+    public bool XAxisLabels { get; set; } = true;
+
+    [Parameter]
+    public int ValueDecimals { get; set; } = 2;
+
+    [Parameter]
+    public int AnimationDuration { get; set; } = 600;
+
+    private List<double> previousValues = [];
+    private List<double> animationFrom = [];
+    private bool hasPendingAnimation;
+
+    protected override void OnParametersSet()
+    {
+        var values = Values();
+        if (previousValues.Count > 0 && Data is not null && !previousValues.SequenceEqual(values))
+        {
+            animationFrom = previousValues.ToList();
+            hasPendingAnimation = true;
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        var values = Values();
+        if (hasPendingAnimation && Data is not null)
+        {
+            await JSRuntime.InvokeVoidAsync("animateGraph", "graph-" + this.GetHashCode(),
+                animationFrom.ToArray(), values.ToArray(), AnimationDuration,
+                YAxisLabels, XAxisLabels,
+                Labels(false), Labels(true), ValueDecimals);
+            previousValues = values;
+            hasPendingAnimation = false;
+        }
+        else
+        {
+            previousValues = values;
+
+            if (values.Count >= 2)
+            {
+                await JSRuntime.InvokeVoidAsync("fitGraph", "graph-" + this.GetHashCode(),
+                    values.ToArray(),
+                    YAxisLabels, XAxisLabels,
+                    Labels(false), Labels(true), ValueDecimals);
+            }
+        }
+
+        await base.OnAfterRenderAsync(firstRender);
+    }
+
+    private List<double> Values() => Data?.Select(pair => pair.Value).ToList() ?? [];
+
+    private string[] Labels(bool isHover) => Data?.Select(pair => LabelFormatter is null ? pair.Key : LabelFormatter(pair.Key, isHover)).ToArray() ?? Array.Empty<string>();
+
+    private string Id(string name) => $"{name}-{this.GetHashCode()}";
+
+    private string GradientId => Id("chartGradient");
+    private string DimGradientId => Id("chartGradient-dim");
+    private string FadeGradientId => Id("chartFade");
+    private string GradientMaskId => Id("gradient-mask");
+    private string HoverLineClipId => Id("hover-line-clip");
+    private string HoverGradientClipId => Id("hover-gradient-clip");
+    private string HoverDimClipId => Id("hover-dim-clip");
+    private string HoverGradientDimClipId => Id("hover-gradient-dim-clip");
+    private string HoverLineGradientId => Id("hover-line-gradient");
+    private string HoverDotMaskId => Id("hover-dot-mask");
+    private string HoleGradientId => Id("hover-hole-gradient");
+
+
+    private string AspectRatioText => $"{AspectRatio.ToString("0.##", CultureInfo.InvariantCulture)} / 1";
+
+}

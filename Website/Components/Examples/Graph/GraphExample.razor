@@ -1,0 +1,45 @@
+@using Blazura.Components.Charts
+@using System.ComponentModel.DataAnnotations
+
+<VStack>
+    <Graph Data="Data" LabelFormatter="FormatLabel" YAxisLabels="showYAxis" XAxisLabels="showXAxis"
+           ValueDecimals="valueDecimals" />
+    <HStack>
+        <SwitchField @bind-Value="showYAxis">
+            Show the y-axis tick numbers.
+        </SwitchField>
+        <SwitchField @bind-Value="showXAxis">
+            Show the x-axis tick numbers.
+        </SwitchField>
+    </HStack>
+    <HStack>
+        <Button OnClick="() => valueDecimals = 2" Style="Style.Glass">Two decimals</Button>
+        <Button OnClick="() => valueDecimals = 0" Style="Style.Glass">Whole numbers</Button>
+    </HStack>
+</VStack>
+
+@code {
+    private List<KeyValuePair<string, double>> Data { get; set; } = [
+        new("2026-12-22", 0),
+        new("2026-12-23", 18420.5),
+        new("2026-12-24", 42480.25),
+        new("2026-12-25", 27410),
+        new("2026-12-26", 58420.75),
+        new("2026-12-27", 34100),
+        new("2026-12-28", 72480),
+        new("2026-12-29", 49250.5)];
+
+    private string FormatLabel(string key, bool isHover)
+    {
+        var date = DateTime.Parse(key);
+        return isHover ? date.ToString("d MMM yyyy") : date.ToString("d MMM");
+    }
+
+    [Display(Name = "Y-axis labels")]
+    private bool showYAxis = true;
+
+    [Display(Name = "X-axis labels")]
+    private bool showXAxis = true;
+
+    private int valueDecimals = 2;
+}

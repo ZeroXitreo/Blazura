@@ -1,0 +1,33 @@
+﻿@import "../../Styles/Root.scss";
+
+.Graph {
+    width: 100%;
+    position: relative;
+
+    > svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+
+    .graph-y-ticks text,
+    .graph-x-ticks text {
+        fill: $colorFont05;
+        font-family: monospace;
+    }
+
+    .graph-hover-x-label {
+        fill: $colorFont05;
+        font-weight: 600;
+        font-family: monospace;
+    }
+    .graph-hover-y-label {
+        fill: $colorFont;
+        font-weight: 600;
+        font-family: monospace;
+    }
+
+    .graph-hover-point {
+        fill: $colorAccent;
+    }
+}

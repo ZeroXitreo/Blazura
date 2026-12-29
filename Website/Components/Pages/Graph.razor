@@ -1,0 +1,108 @@
+@page "/graph"
+@using Website.Components.Examples.Graph
+@using Website.Components.Shared
+@using Blazura.Components
+@inject IWebHostEnvironment Env
+
+<PageTitle>Graph</PageTitle>
+
+<h1>Graph</h1>
+<p>
+    <code>Graph</code> plots a <code>List&lt;KeyValuePair&lt;string, double&gt;&gt;</code>
+    as a monotone-spline curve with a gradient fill. The key identifies
+    each point and the value is plotted. It fills its parent's
+    width, derives its height from <code>AspectRatio</code> (default 2),
+    and refits when the parent resizes. The gradient fades vertically
+    and at both ends.
+</p>
+<p>
+    Hovering highlights the nearest point by x position only. A dot
+    and dashed guide line appear, and the hover text stays in a reserved
+    band at the top: the full value on the left and the label on the
+    right, shifting when the point is near an edge. The line and
+    gradient to the right of the point are dimmed.
+</p>
+<p>
+    Pass at least two <code>Data</code> entries. Values are normalised
+    to the min/max (including zero). Axis ticks are monospace, 14px;
+    the y-axis density follows the chart height, and the x-axis shows
+    interior ticks only, with their count following label width, so
+    wider labels get fewer ticks. The <code>LabelFormatter</code>
+    callback takes a key and whether the label is for the hover, and
+    returns the label — small for the x-axis (e.g. <code>"28 Jun"</code>)
+    and full for the hover (e.g. <code>"28 Jun 2026"</code>). Without
+    it, the key itself is used. The y-axis uses compact euro (e.g.
+    <code>"€71.2k"</code>) and the hover shows full euro with
+    <code>ValueDecimals</code> (default 2). <code>YAxisLabels</code>
+    and <code>XAxisLabels</code> toggle the axes; when on, they hide
+    below 200px. Changing <code>Data</code> animates over
+    <code>AnimationDuration</code> milliseconds (default 600; 0 is
+    instant).
+</p>
+
+<h2>Inputs</h2>
+<SimpleTable>
+    <thead>
+        <tr>
+            <th>Input</th>
+            <th>Default</th>
+            <th>Notes</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+                <Tooltip Title="List&lt;KeyValuePair&lt;string, double&gt;&gt;"
+                         Description="Required. At least two entries; the key identifies each point and the value is plotted.">
+                    <code>Data<sup class="InputMarker Required">*</sup><sup class="InputMarker Hover">?</sup></code>
+                </Tooltip>
+            </td>
+            <td><code>—</code></td>
+            <td>Points</td>
+        </tr>
+        <tr>
+            <td>
+                <Tooltip Title="Func&lt;string, bool, string&gt;"
+                         Description="Takes a key and whether the label is for the hover. Without it, the key itself is used.">
+                    <code>LabelFormatter<sup class="InputMarker Hover">?</sup></code>
+                </Tooltip>
+            </td>
+            <td><code>—</code></td>
+            <td>Formats axis &amp; hover labels</td>
+        </tr>
+        <tr>
+            <td>
+                <Tooltip Title="double" Description="Width divided by height; the height is derived from it.">
+                    <code>AspectRatio<sup class="InputMarker Hover">?</sup></code>
+                </Tooltip>
+            </td>
+            <td><code>2</code></td>
+            <td>Width ÷ height</td>
+        </tr>
+        <tr>
+            <td><code>YAxisLabels</code></td>
+            <td><code>true</code></td>
+            <td>Y tick numbers (hidden &lt; 200px)</td>
+        </tr>
+        <tr>
+            <td><code>XAxisLabels</code></td>
+            <td><code>true</code></td>
+            <td>X tick numbers (hidden &lt; 200px)</td>
+        </tr>
+        <tr>
+            <td><code>ValueDecimals</code></td>
+            <td><code>2</code></td>
+            <td>Decimals in the hover € value</td>
+        </tr>
+        <tr>
+            <td><code>AnimationDuration</code></td>
+            <td><code>600</code></td>
+            <td>ms when <code>Data</code> changes; 0 is instant</td>
+        </tr>
+    </tbody>
+</SimpleTable>
+
+<h2>Examples</h2>
+<ExampleWrapper Folder="@(this.GetType().Name)" Type="typeof(GraphExample)" />
+<ExampleWrapper Folder="@(this.GetType().Name)" Type="typeof(GraphRandomExample)" />
+<ExampleWrapper Folder="@(this.GetType().Name)" Type="typeof(GraphAspectExample)" />

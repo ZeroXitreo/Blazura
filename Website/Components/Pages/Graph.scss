@@ -1,0 +1,14 @@
+@import "../../Styles/Root.scss";
+
+.InputMarker {
+    font-size: .65em;
+    font-weight: 600;
+
+    &.Required {
+        color: $colorError;
+    }
+
+    &.Hover {
+        color: $colorAccent;
+    }
+}

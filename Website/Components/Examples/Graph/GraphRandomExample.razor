@@ -1,0 +1,109 @@
+@using Blazura.Components.Charts
+@using System.ComponentModel.DataAnnotations
+
+<VStack>
+    <Graph Data="data" LabelFormatter="FormatLabel"
+           YAxisLabels="showYAxis" XAxisLabels="showXAxis" AnimationDuration="animationDuration" />
+    <HStack>
+        <Button OnClick="() => SetShape(Shape.Rising)" Style="Style.Glass">Rising</Button>
+        <Button OnClick="() => SetShape(Shape.Falling)" Style="Style.Glass">Falling</Button>
+        <Button OnClick="() => SetShape(Shape.Wavy)" Style="Style.Glass">Wavy</Button>
+        <Button OnClick="() => SetShape(Shape.Flat)" Style="Style.Glass">Flat</Button>
+    </HStack>
+    <HStack>
+        <Button OnClick="() => SetResolution(12)" Style="Style.Glass">Sparse (12 points)</Button>
+        <Button OnClick="() => SetResolution(128)" Style="Style.Glass">Dense (128 points)</Button>
+        <Button OnClick="GenerateData" Style="Style.Glass">Generate new data</Button>
+    </HStack>
+    <HStack>
+        <SwitchField @bind-Value="showYAxis">
+            Show the y-axis tick numbers.
+        </SwitchField>
+        <SwitchField @bind-Value="showXAxis">
+            Show the x-axis tick numbers.
+        </SwitchField>
+    </HStack>
+    <HStack>
+        <Button OnClick="() => animationDuration = 600" Style="Style.Glass">Animated</Button>
+        <Button OnClick="() => animationDuration = 0" Style="Style.Glass">Instant</Button>
+    </HStack>
+</VStack>
+
+@code {
+    private List<KeyValuePair<string, double>> data { get; set; } = [];
+
+    private string FormatLabel(string key, bool isHover)
+    {
+        var date = DateTime.Parse(key);
+        return isHover ? date.ToString("d MMM yyyy") : date.ToString("d MMM");
+    }
+
+    private Random rand = new();
+    private Shape shape = Shape.Rising;
+    private int resolution = 128;
+
+    [Display(Name = "Y-axis labels")]
+    private bool showYAxis = true;
+
+    [Display(Name = "X-axis labels")]
+    private bool showXAxis = true;
+
+    private int animationDuration = 600;
+
+    protected override void OnInitialized() => GenerateData();
+
+    private void SetShape(Shape newShape)
+    {
+        shape = newShape;
+        GenerateData();
+    }
+
+    private void SetResolution(int newResolution)
+    {
+        resolution = newResolution;
+        GenerateData();
+    }
+
+    private void GenerateData()
+    {
+        data = [];
+
+        for (int i = 1; i < resolution; i++)
+        {
+            double trend = shape switch
+            {
+                Shape.Rising => .5 * i * 1000,
+                Shape.Falling => -.5 * i * 1000,
+                _ => 0,
+            };
+
+            double curve = shape switch
+            {
+                Shape.Rising or Shape.Falling => Curve(i),
+                Shape.Wavy => Curve(i) * 2,
+                _ => 0,
+            };
+
+            double noise = rand.Next(-100, 101) / 50.0 * 1000;
+
+            var date = new DateTime(2026, 1, 1).AddDays(i);
+            data.Add(new KeyValuePair<string, double>(date.ToString("yyyy-MM-dd"), trend + curve + noise));
+        }
+    }
+
+    private double Curve(int i)
+    {
+        double phase = i / (double)resolution * Math.PI * 2;
+        return Math.Sin(phase) * 20 * 1000
+            + Math.Sin(phase / 1.5) * 10 * 1000
+            + Math.Sin(phase / .5) * 10 * 1000;
+    }
+
+    private enum Shape
+    {
+        Rising,
+        Falling,
+        Wavy,
+        Flat,
+    }
+}
