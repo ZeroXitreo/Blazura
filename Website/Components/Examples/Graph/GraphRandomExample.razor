@@ -1,9 +1,11 @@
 @using Blazura.Components.Charts
+@using Blazura.Extensions
 @using System.ComponentModel.DataAnnotations
+@using System.Globalization
 
 <VStack>
-    <Graph Data="data" LabelFormatter="FormatLabel"
-           YAxisLabels="showYAxis" XAxisLabels="showXAxis" AnimationDuration="animationDuration" />
+    <Graph Data="data" LabelFormatter="FormatLabel" ValueFormatter="FormatValue" YAxisLabels="showYAxis"
+           XAxisLabels="showXAxis" AnimationDuration="animationDuration" />
     <HStack>
         <Button OnClick="() => SetShape(Shape.Rising)" Style="Style.Glass">Rising</Button>
         <Button OnClick="() => SetShape(Shape.Falling)" Style="Style.Glass">Falling</Button>
@@ -36,6 +38,12 @@
     {
         var date = DateTime.Parse(key);
         return isHover ? date.ToString("d MMM yyyy") : date.ToString("d MMM");
+    }
+
+    private string FormatValue(double value, bool isHover)
+    {
+        if (isHover) return $"€{value.ToString("N2", CultureInfo.GetCultureInfo("en-GB"))}";
+        return $"€{value.ToCompact(CultureInfo.GetCultureInfo("en-GB"))}";
     }
 
     private Random rand = new();

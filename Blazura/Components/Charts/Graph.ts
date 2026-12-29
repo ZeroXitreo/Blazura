@@ -11,14 +11,14 @@
     return instance;
 }
 
-var animateGraph = function (id: string, previousPoints: number[], newPoints: number[], duration: number, yAxisLabels: boolean = true, xAxisLabels: boolean = true, labels: string[] = [], hoverLabels: string[] = [], valueDecimals: number = 2) {
+var animateGraph = function (id: string, previousPoints: number[], newPoints: number[], duration: number, yAxisLabels: boolean = true, xAxisLabels: boolean = true, labels: string[] = [], hoverLabels: string[] = [], valueLabels: string[] = [], axisValueLabels: string[] = []) {
     const instance = resolveGraph(id);
-    if (instance) instance.animate(previousPoints, newPoints, duration, yAxisLabels, xAxisLabels, labels, hoverLabels, valueDecimals);
+    if (instance) instance.animate(previousPoints, newPoints, duration, yAxisLabels, xAxisLabels, labels, hoverLabels, valueLabels, axisValueLabels);
 }
 
-var fitGraph = function (id: string, points: number[], yAxisLabels: boolean = true, xAxisLabels: boolean = true, labels: string[] = [], hoverLabels: string[] = [], valueDecimals: number = 2) {
+var fitGraph = function (id: string, points: number[], yAxisLabels: boolean = true, xAxisLabels: boolean = true, labels: string[] = [], hoverLabels: string[] = [], valueLabels: string[] = [], axisValueLabels: string[] = []) {
     const instance = resolveGraph(id);
-    if (instance) instance.fit(points, yAxisLabels, xAxisLabels, labels, hoverLabels, valueDecimals);
+    if (instance) instance.fit(points, yAxisLabels, xAxisLabels, labels, hoverLabels, valueLabels, axisValueLabels);
 }
 
 class Graph implements IClassBringer {
@@ -28,7 +28,8 @@ class Graph implements IClassBringer {
     private xAxisLabels: boolean = true;
     private labels: string[] = [];
     private hoverLabels: string[] = [];
-    private valueDecimals: number = 2;
+    private valueLabels: string[] = [];
+    private axisValueLabels: string[] = [];
     private hoverPoints: number[] = [];
     private hoverPlotWidth: number = 0;
     private hoverPlotHeight: number = 0;
@@ -69,20 +70,21 @@ class Graph implements IClassBringer {
         if (!this.points || this.points.length < 2) return;
         const svg = Graph.getSvg(this.container);
         if (!svg) return;
-        this.applyFit(svg, this.points, this.yAxisLabels, this.xAxisLabels, this.labels, this.hoverLabels, this.valueDecimals);
+        this.applyFit(svg, this.points, this.yAxisLabels, this.xAxisLabels, this.labels, this.hoverLabels);
     }
 
     static getSvg(container: HTMLElement): SVGSVGElement | null {
         return container.querySelector("svg") as SVGSVGElement | null;
     }
 
-    private storeState(points: number[], yAxisLabels: boolean, xAxisLabels: boolean, labels: string[], hoverLabels: string[], valueDecimals: number) {
+    private storeState(points: number[], yAxisLabels: boolean, xAxisLabels: boolean, labels: string[], hoverLabels: string[], valueLabels: string[], axisValueLabels: string[]) {
         this.points = points;
         this.yAxisLabels = yAxisLabels;
         this.xAxisLabels = xAxisLabels;
         this.labels = labels;
         this.hoverLabels = hoverLabels;
-        this.valueDecimals = valueDecimals;
+        this.valueLabels = valueLabels;
+        this.axisValueLabels = axisValueLabels;
     }
 
     static plotDimensions(container: HTMLElement, showXAxis: boolean): { plotWidth: number, plotHeight: number, bottom: number, containerWidth: number, containerHeight: number } {
@@ -98,18 +100,18 @@ class Graph implements IClassBringer {
         };
     }
 
-    fit(points: number[], yAxisLabels: boolean = true, xAxisLabels: boolean = true, labels: string[] = [], hoverLabels: string[] = [], valueDecimals: number = 2) {
+    fit(points: number[], yAxisLabels: boolean = true, xAxisLabels: boolean = true, labels: string[] = [], hoverLabels: string[] = [], valueLabels: string[] = [], axisValueLabels: string[] = []) {
         if (!this.container || !points || points.length < 2) return;
 
         const svg = Graph.getSvg(this.container);
         if (!svg) return;
 
-        this.storeState(points, yAxisLabels, xAxisLabels, labels, hoverLabels, valueDecimals);
-        this.applyFit(svg, points, yAxisLabels, xAxisLabels, labels, hoverLabels, valueDecimals);
+        this.storeState(points, yAxisLabels, xAxisLabels, labels, hoverLabels, valueLabels, axisValueLabels);
+        this.applyFit(svg, points, yAxisLabels, xAxisLabels, labels, hoverLabels);
         this.attachHover();
     }
 
-    applyFit(svg: SVGSVGElement, points: number[], yAxisLabels: boolean = true, xAxisLabels: boolean = true, labels: string[] = [], hoverLabels: string[] = [], valueDecimals: number = 2) {
+    applyFit(svg: SVGSVGElement, points: number[], yAxisLabels: boolean = true, xAxisLabels: boolean = true, labels: string[] = [], hoverLabels: string[] = []) {
         var showYAxis = Graph.resolveLabels(yAxisLabels, this.container.clientHeight);
         var showXAxis = Graph.resolveLabels(xAxisLabels, this.container.clientWidth);
 
@@ -130,7 +132,7 @@ class Graph implements IClassBringer {
         Graph.resetDimClips(svg, plotWidth, plotHeight);
         Graph.clearDotMask(svg);
 
-        this.applyPoints(svg, points, plotWidth, plotHeight, showYAxis, showXAxis, dimensions.containerWidth, dimensions.containerHeight, labels, hoverLabels, valueDecimals);
+        this.applyPoints(svg, points, plotWidth, plotHeight, showYAxis, showXAxis, dimensions.containerWidth, dimensions.containerHeight, labels, hoverLabels);
     }
 
     private attachHover() {
@@ -161,7 +163,7 @@ class Graph implements IClassBringer {
         }
         var svg = Graph.getSvg(this.container);
         if (!svg) return;
-        Graph.updateHover(svg, bestIndex, this.hoverPoints, this.hoverPlotWidth, this.hoverPlotHeight, this.labels, this.hoverLabels, this.valueDecimals);
+        Graph.updateHover(svg, bestIndex, this.hoverPoints, this.hoverPlotWidth, this.hoverPlotHeight, this.labels, this.hoverLabels, this.valueLabels);
     }
 
     private hideHover() {
@@ -216,7 +218,7 @@ class Graph implements IClassBringer {
         Graph.setClip(svg, ".graph-gradient-clip", -Graph.SideMargin, rightEdge, plotHeight);
     }
 
-    static updateHover(svg: SVGSVGElement, index: number, points: number[], plotWidth: number, plotHeight: number, labels: string[] = [], hoverLabels: string[] = [], valueDecimals: number = 2) {
+    static updateHover(svg: SVGSVGElement, index: number, points: number[], plotWidth: number, plotHeight: number, labels: string[] = [], hoverLabels: string[] = [], valueLabels: string[] = []) {
         var group = svg.querySelector(".graph-hover") as SVGGElement | null;
         if (!group || index < 0 || index >= points.length) return;
         var x = Graph.pointX(index, points.length, plotWidth);
@@ -245,7 +247,7 @@ class Graph implements IClassBringer {
         if (xLabel || yLabel) {
             var topY = -Graph.TopMargin / 2 + Graph.TickFontSize / 2;
             var xText = hoverLabels && index < hoverLabels.length && hoverLabels[index] ? hoverLabels[index] : (labels && index < labels.length && labels[index] ? labels[index] : `${index}`);
-            var yText = Graph.formatFull(points[index], valueDecimals);
+            var yText = valueLabels && index < valueLabels.length && valueLabels[index] ? valueLabels[index] : Graph.formatFull(points[index]);
             var charWidth = Graph.TickFontSize * 0.6;
             var xWidth = xText.length * charWidth;
             var yWidth = yText.length * charWidth;
@@ -305,7 +307,7 @@ class Graph implements IClassBringer {
         return { xAnchor: x + lineGap + shift, yAnchor: x - lineGap + shift };
     }
 
-    animate(previousPoints: number[], newPoints: number[], duration: number, yAxisLabels: boolean = true, xAxisLabels: boolean = true, labels: string[] = [], hoverLabels: string[] = [], valueDecimals: number = 2) {
+    animate(previousPoints: number[], newPoints: number[], duration: number, yAxisLabels: boolean = true, xAxisLabels: boolean = true, labels: string[] = [], hoverLabels: string[] = [], valueLabels: string[] = [], axisValueLabels: string[] = []) {
         if (!this.container) return;
 
         const svg = Graph.getSvg(this.container);
@@ -313,7 +315,7 @@ class Graph implements IClassBringer {
 
         if (!previousPoints || previousPoints.length < 2 || !newPoints || newPoints.length < 2) return;
 
-        this.storeState(newPoints, yAxisLabels, xAxisLabels, labels, hoverLabels, valueDecimals);
+        this.storeState(newPoints, yAxisLabels, xAxisLabels, labels, hoverLabels, valueLabels, axisValueLabels);
         this.attachHover();
         var showYAxis = Graph.resolveLabels(yAxisLabels, this.container.clientHeight);
         var showXAxis = Graph.resolveLabels(xAxisLabels, this.container.clientWidth);
@@ -324,7 +326,7 @@ class Graph implements IClassBringer {
         var containerHeight = dimensions.containerHeight;
 
         if (duration <= 0) {
-            this.applyFit(svg, newPoints, yAxisLabels, xAxisLabels, labels, hoverLabels, valueDecimals);
+            this.applyFit(svg, newPoints, yAxisLabels, xAxisLabels, labels, hoverLabels);
             return;
         }
 
@@ -338,13 +340,13 @@ class Graph implements IClassBringer {
             var t = Math.min(1, (now - start) / duration);
             var eased = Graph.easeInOutCubic(t);
             var current = Graph.interpolate(previousPoints, newPoints, eased);
-            this.applyPoints(svg, current, plotWidth, plotHeight, showYAxis, showXAxis, containerWidth, containerHeight, labels, hoverLabels, valueDecimals);
+            this.applyPoints(svg, current, plotWidth, plotHeight, showYAxis, showXAxis, containerWidth, containerHeight, labels, hoverLabels);
 
             if (t < 1) {
                 this.animationHandle = requestAnimationFrame(step);
             } else {
                 this.animationHandle = undefined;
-                this.applyFit(svg, newPoints, yAxisLabels, xAxisLabels, labels, hoverLabels, valueDecimals);
+                this.applyFit(svg, newPoints, yAxisLabels, xAxisLabels, labels, hoverLabels);
             }
         };
 
@@ -356,7 +358,7 @@ class Graph implements IClassBringer {
         return dimension >= Graph.AutoHideSize;
     }
 
-    private applyPoints(svg: SVGSVGElement, points: number[], plotWidth: number, plotHeight: number, showYAxis: boolean = true, showXAxis: boolean = true, containerWidth: number = 0, containerHeight: number = 0, labels: string[] = [], hoverLabels: string[] = [], valueDecimals: number = 2) {
+    private applyPoints(svg: SVGSVGElement, points: number[], plotWidth: number, plotHeight: number, showYAxis: boolean = true, showXAxis: boolean = true, containerWidth: number = 0, containerHeight: number = 0, labels: string[] = [], hoverLabels: string[] = []) {
         this.hoverPoints = points;
         this.hoverPlotWidth = plotWidth;
         this.hoverPlotHeight = plotHeight;
@@ -379,7 +381,7 @@ class Graph implements IClassBringer {
         var yTicksGroup = svg.querySelector(".graph-y-ticks") as SVGGElement | null;
         if (yTicksGroup) {
             Graph.clearTicks(yTicksGroup);
-            if (showYAxis) Graph.drawYAxisTicks(yTicksGroup, points, plotWidth, plotHeight, showXAxis, containerHeight);
+            if (showYAxis) Graph.drawYAxisTicks(yTicksGroup, points, plotWidth, plotHeight, showXAxis, containerHeight, this.axisValueLabels);
         }
         var xTicksGroup = svg.querySelector(".graph-x-ticks") as SVGGElement | null;
         if (xTicksGroup) {
@@ -396,18 +398,20 @@ class Graph implements IClassBringer {
         return labels && index < labels.length && labels[index] ? labels[index] : Graph.format(index);
     }
 
-    static drawYAxisTicks(group: SVGGElement, points: number[], plotWidth: number, plotHeight: number, showXAxis: boolean, containerHeight: number) {
+    static drawYAxisTicks(group: SVGGElement, points: number[], plotWidth: number, plotHeight: number, showXAxis: boolean, containerHeight: number, axisValueLabels: string[] = []) {
         Graph.clearTicks(group);
         var bounds = Graph.range(points);
         var min = bounds.min;
         var max = bounds.max;
         var tickCount = max === min ? 1 : Math.min(Graph.MaxYTickCount, Math.max(2, Math.floor(containerHeight / (Graph.TickFontSize + Graph.YLabelGap))));
         var bottom = showXAxis ? Graph.BottomMargin : Graph.SmallBottomMargin;
+        var start = (tickCount - 1) * tickCount / 2;
         for (var i = 0; i < tickCount; i++) {
             var value = tickCount === 1 ? min : min + (max - min) * i / (tickCount - 1);
             var cy = Graph.getCyFromPoint(points, value, plotHeight);
             var clampedY = Math.max(-Graph.TopMargin + Graph.TickFontSize / 2, Math.min(cy, plotHeight + bottom - Graph.TickFontSize / 2));
-            group.appendChild(Graph.createAxisTick(Graph.formatCompact(value), plotWidth - Graph.SideMargin - 2, clampedY, "end"));
+            var label = axisValueLabels && start + i < axisValueLabels.length ? axisValueLabels[start + i] : Graph.formatCompact(value);
+            group.appendChild(Graph.createAxisTick(label, plotWidth - Graph.SideMargin - 2, clampedY, "end"));
         }
     }
 
@@ -565,14 +569,14 @@ class Graph implements IClassBringer {
     static formatCompact(value: number): string {
         var abs = Math.abs(value);
         if (abs >= 1000) {
-            return `€${Number((value / 1000).toFixed(1))}k`;
+            return `${Number((value / 1000).toFixed(1))}k`;
         }
-        return `€${Number(value.toFixed(0))}`;
+        return `${Number(value.toFixed(0))}`;
     }
 
     static formatFull(value: number, decimals: number = 2): string {
         var digits = Math.max(0, Math.floor(decimals));
-        return `€${value.toLocaleString("en-GB", { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
+        return `${value.toLocaleString("en-GB", { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
     }
 }
 

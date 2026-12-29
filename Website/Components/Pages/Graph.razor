@@ -31,9 +31,12 @@
     callback takes a key and whether the label is for the hover, and
     returns the label — small for the x-axis (e.g. <code>"28 Jun"</code>)
     and full for the hover (e.g. <code>"28 Jun 2026"</code>). Without
-    it, the key itself is used. The y-axis uses compact euro (e.g.
-    <code>"€71.2k"</code>) and the hover shows full euro with
-    <code>ValueDecimals</code> (default 2). <code>YAxisLabels</code>
+    it, the key itself is used. The y-axis uses compact values (e.g.
+    <code>"71.2k"</code>),
+    and the hover shows the full value with two decimals by default;
+    <code>ValueFormatter</code> can customize both, taking a value and
+    whether it is for the hover (e.g. adding a <code>"€"</code> prefix).
+    <code>YAxisLabels</code>
     and <code>XAxisLabels</code> toggle the axes; when on, they hide
     below 200px. Changing <code>Data</code> animates over
     <code>AnimationDuration</code> milliseconds (default 600; 0 is
@@ -72,6 +75,16 @@
         </tr>
         <tr>
             <td>
+                <Tooltip Title="Func&lt;double, bool, string&gt;"
+                         Description="Takes a value and whether it is for the hover. Without it, axis ticks use compact values and hover uses two decimals.">
+                    <code>ValueFormatter<sup class="InputMarker Hover">?</sup></code>
+                </Tooltip>
+            </td>
+            <td><code>—</code></td>
+            <td>Formats axis &amp; hover values</td>
+        </tr>
+        <tr>
+            <td>
                 <Tooltip Title="double" Description="Width divided by height; the height is derived from it.">
                     <code>AspectRatio<sup class="InputMarker Hover">?</sup></code>
                 </Tooltip>
@@ -88,11 +101,6 @@
             <td><code>XAxisLabels</code></td>
             <td><code>true</code></td>
             <td>X tick numbers (hidden &lt; 200px)</td>
-        </tr>
-        <tr>
-            <td><code>ValueDecimals</code></td>
-            <td><code>2</code></td>
-            <td>Decimals in the hover € value</td>
         </tr>
         <tr>
             <td><code>AnimationDuration</code></td>

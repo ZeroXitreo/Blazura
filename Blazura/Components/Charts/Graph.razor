@@ -1,5 +1,6 @@
 ﻿@using System.Globalization
 @using Microsoft.JSInterop
+@using Blazura.Extensions
 
 @inject IJSRuntime JSRuntime
 
@@ -101,6 +102,9 @@
     public Func<string, bool, string>? LabelFormatter { get; set; }
 
     [Parameter]
+    public Func<double, bool, string>? ValueFormatter { get; set;}
+
+    [Parameter]
     public double AspectRatio { get; set; } = 2;
 
     [Parameter]
@@ -108,9 +112,6 @@
 
     [Parameter]
     public bool XAxisLabels { get; set; } = true;
-
-    [Parameter]
-    public int ValueDecimals { get; set; } = 2;
 
     [Parameter]
     public int AnimationDuration { get; set; } = 600;
@@ -137,7 +138,7 @@
             await JSRuntime.InvokeVoidAsync("animateGraph", "graph-" + this.GetHashCode(),
                 animationFrom.ToArray(), values.ToArray(), AnimationDuration,
                 YAxisLabels, XAxisLabels,
-                Labels(false), Labels(true), ValueDecimals);
+                Labels(false), Labels(true), ValueLabels(true), AxisValueLabels());
             previousValues = values;
             hasPendingAnimation = false;
         }
@@ -150,7 +151,7 @@
                 await JSRuntime.InvokeVoidAsync("fitGraph", "graph-" + this.GetHashCode(),
                     values.ToArray(),
                     YAxisLabels, XAxisLabels,
-                    Labels(false), Labels(true), ValueDecimals);
+                    Labels(false), Labels(true), ValueLabels(true), AxisValueLabels());
             }
         }
 
@@ -159,7 +160,31 @@
 
     private List<double> Values() => Data?.Select(pair => pair.Value).ToList() ?? [];
 
-    private string[] Labels(bool isHover) => Data?.Select(pair => LabelFormatter is null ? pair.Key : LabelFormatter(pair.Key, isHover)).ToArray() ?? Array.Empty<string>();
+    private string[] Labels(bool isHover) => Data?.Select(pair => LabelFormatter is null ? pair.Key :
+LabelFormatter(pair.Key, isHover)).ToArray() ?? Array.Empty<string>();
+
+    private string[] ValueLabels(bool isHover) => Data?.Select(pair => FormatValue(pair.Value, isHover)).ToArray() ?? [];
+
+    private string[] AxisValueLabels()
+    {
+        var values = Values();
+        if (values.Count == 0) return [];
+        var min = Math.Min(0, values.Min());
+        var max = Math.Max(0, values.Max());
+        var labels = new List<string>();
+        for (var count = 1; count <= 8; count++)
+        {
+            for (var i = 0; i < count; i++)
+            {
+                var value = count == 1 ? min : min + (max - min) * i / (count - 1);
+                labels.Add(FormatValue(value, false));
+            }
+        }
+        return [..labels];
+    }
+
+    private string FormatValue(double value, bool isHover) => ValueFormatter?.Invoke(value, isHover) ??
+        (isHover ? value.ToString("N2", CultureInfo.GetCultureInfo("en-GB")) : value.ToCompact(CultureInfo.GetCultureInfo("en-GB")));
 
     private string Id(string name) => $"{name}-{this.GetHashCode()}";
 

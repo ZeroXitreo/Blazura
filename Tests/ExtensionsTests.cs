@@ -1,8 +1,8 @@
+using AwesomeAssertions;
+using Blazura;
+using Blazura.Extensions;
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
-using AwesomeAssertions;
-using Blazura.Extensions;
-using Blazura;
 
 namespace Tests;
 
@@ -46,41 +46,76 @@ public class StringExtensionTests
     }
 }
 
-public class IntExtensionTests
+public class NumberExtensionTests
 {
     [Fact]
-    public void ToSimple_SmallNumber_ReturnsPlain()
+    public void ToCompact_SmallNumber_ReturnsPlain()
     {
-        1000.ToSimple().Should().Be("1000");
-        42.ToSimple().Should().Be("42");
-        0.ToSimple().Should().Be("0");
+        999.ToCompact().Should().Be("999");
+        42.ToCompact().Should().Be("42");
+        0.ToCompact().Should().Be("0");
     }
 
     [Fact]
-    public void ToSimple_Thousands_ReturnsK()
+    public void ToCompact_Thousands_ReturnsK()
     {
         var separator = CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator;
-        18420.ToSimple().Should().Be($"18{separator}4k");
-        2000.ToSimple().Should().Be("2k");
+        1000.ToCompact().Should().Be("1k");
+        18420.ToCompact().Should().Be($"18{separator}42k");
+        2000.ToCompact().Should().Be("2k");
     }
 
     [Fact]
-    public void ToSimple_InvariantCulture_UsesDot()
+    public void ToCompact_InvariantCulture_UsesDot()
     {
-        18420.ToSimple(CultureInfo.InvariantCulture).Should().Be("18.4k");
+        18420.ToCompact(CultureInfo.InvariantCulture).Should().Be("18.42k");
     }
 
     [Fact]
-    public void ToSimple_Millions_ReturnsM()
+    public void ToCompact_Millions_ReturnsM()
     {
-        1000000.ToSimple().Should().Be("1m");
+        1000000.ToCompact().Should().Be("1m");
     }
 
     [Fact]
-    public void ToSimple_Culture_CanBeChanged()
+    public void ToCompact_Culture_CanBeChanged()
     {
-        18420.ToSimple(new CultureInfo("de-DE")).Should().Be("18,4k");
-        18420.ToSimple(new CultureInfo("en-US")).Should().Be("18.4k");
+        18420.ToCompact(new CultureInfo("de-DE")).Should().Be("18,42k");
+        18420.ToCompact(new CultureInfo("en-US")).Should().Be("18.42k");
+    }
+
+    [Fact]
+    public void ToCompact_Long_UsesKAndM()
+    {
+        18420L.ToCompact(CultureInfo.InvariantCulture).Should().Be("18.42k");
+        1000000L.ToCompact(CultureInfo.InvariantCulture).Should().Be("1m");
+        (-2000L).ToCompact(CultureInfo.InvariantCulture).Should().Be("-2k");
+    }
+
+    [Fact]
+    public void ToCompact_Double_UsesKAndM()
+    {
+        18420.5.ToCompact(CultureInfo.InvariantCulture).Should().Be("18.42k");
+        2000.0.ToCompact(CultureInfo.InvariantCulture).Should().Be("2k");
+        1000.0.ToCompact(CultureInfo.InvariantCulture).Should().Be("1k");
+        42.25.ToCompact(CultureInfo.InvariantCulture).Should().Be("42.25");
+        2500000.0.ToCompact(CultureInfo.InvariantCulture).Should().Be("2.5m");
+        (-1500000.0).ToCompact(CultureInfo.InvariantCulture).Should().Be("-1.5m");
+    }
+
+    [Fact]
+    public void ToCompact_Float_UsesKAndM()
+    {
+        18420.5f.ToCompact(CultureInfo.InvariantCulture).Should().Be("18.42k");
+        42.25f.ToCompact(CultureInfo.InvariantCulture).Should().Be("42.25");
+    }
+
+    [Fact]
+    public void ToCompact_Decimal_UsesKAndM()
+    {
+        18420.5m.ToCompact(CultureInfo.InvariantCulture).Should().Be("18.42k");
+        42.25m.ToCompact(CultureInfo.InvariantCulture).Should().Be("42.25");
+        1000000m.ToCompact(CultureInfo.InvariantCulture).Should().Be("1m");
     }
 }
 

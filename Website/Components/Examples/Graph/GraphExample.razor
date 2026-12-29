@@ -1,9 +1,10 @@
 @using Blazura.Components.Charts
+@using Blazura.Extensions
 @using System.ComponentModel.DataAnnotations
+@using System.Globalization
 
 <VStack>
-    <Graph Data="Data" LabelFormatter="FormatLabel" YAxisLabels="showYAxis" XAxisLabels="showXAxis"
-           ValueDecimals="valueDecimals" />
+    <Graph Data="Data" ValueFormatter="FormatValue" YAxisLabels="showYAxis" XAxisLabels="showXAxis" />
     <HStack>
         <SwitchField @bind-Value="showYAxis">
             Show the y-axis tick numbers.
@@ -13,26 +14,28 @@
         </SwitchField>
     </HStack>
     <HStack>
-        <Button OnClick="() => valueDecimals = 2" Style="Style.Glass">Two decimals</Button>
-        <Button OnClick="() => valueDecimals = 0" Style="Style.Glass">Whole numbers</Button>
+        <Button OnClick="() => wholeNumbers = false" Style="Style.Glass"
+                Color="@(wholeNumbers ? Color.Default : Color.Accent)">Two decimals</Button>
+        <Button OnClick="() => wholeNumbers = true" Style="Style.Glass"
+                Color="@(wholeNumbers ? Color.Accent : Color.Default)">Whole numbers</Button>
     </HStack>
 </VStack>
 
 @code {
     private List<KeyValuePair<string, double>> Data { get; set; } = [
-        new("2026-12-22", 0),
-        new("2026-12-23", 18420.5),
-        new("2026-12-24", 42480.25),
-        new("2026-12-25", 27410),
-        new("2026-12-26", 58420.75),
-        new("2026-12-27", 34100),
-        new("2026-12-28", 72480),
-        new("2026-12-29", 49250.5)];
+        new("A", 0),
+        new("B", 18.5),
+        new("C", 42.25),
+        new("D", 27),
+        new("E", 58.75),
+        new("F", 34),
+        new("G", 72),
+        new("H", 49.5)];
 
-    private string FormatLabel(string key, bool isHover)
+    private string FormatValue(double value, bool isHover)
     {
-        var date = DateTime.Parse(key);
-        return isHover ? date.ToString("d MMM yyyy") : date.ToString("d MMM");
+        if (isHover) return value.ToString(wholeNumbers ? "N0" : "N2", CultureInfo.GetCultureInfo("en-GB"));
+        return value.ToCompact(CultureInfo.GetCultureInfo("en-GB"));
     }
 
     [Display(Name = "Y-axis labels")]
@@ -41,5 +44,5 @@
     [Display(Name = "X-axis labels")]
     private bool showXAxis = true;
 
-    private int valueDecimals = 2;
+    private bool wholeNumbers;
 }

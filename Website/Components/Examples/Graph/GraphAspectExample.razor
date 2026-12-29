@@ -1,13 +1,18 @@
 @using Blazura.Components.Charts
+@using Blazura.Extensions
 @using System.ComponentModel.DataAnnotations
+@using System.Globalization
 
 <VStack>
     AspectRatio 1 (square)
-    <Graph Data="Data" LabelFormatter="FormatLabel" AspectRatio="1" YAxisLabels="showYAxis" XAxisLabels="showXAxis" />
+    <Graph Data="Data" LabelFormatter="FormatLabel" ValueFormatter="FormatValue" AspectRatio="1" YAxisLabels="showYAxis"
+           XAxisLabels="showXAxis" />
     AspectRatio 2
-    <Graph Data="Data" LabelFormatter="FormatLabel" AspectRatio="2" YAxisLabels="showYAxis" XAxisLabels="showXAxis" />
+    <Graph Data="Data" LabelFormatter="FormatLabel" ValueFormatter="FormatValue" AspectRatio="2" YAxisLabels="showYAxis"
+           XAxisLabels="showXAxis" />
     AspectRatio 4 (wide)
-    <Graph Data="Data" LabelFormatter="FormatLabel" AspectRatio="4" YAxisLabels="showYAxis" XAxisLabels="showXAxis" />
+    <Graph Data="Data" LabelFormatter="FormatLabel" ValueFormatter="FormatValue" AspectRatio="4" YAxisLabels="showYAxis"
+           XAxisLabels="showXAxis" />
     <HStack>
         <SwitchField @bind-Value="showYAxis">
             Show the y-axis tick numbers.
@@ -33,6 +38,12 @@
     {
         var date = DateTime.Parse(key);
         return isHover ? date.ToString("d MMM yyyy") : date.ToString("d MMM");
+    }
+
+    private string FormatValue(double value, bool isHover)
+    {
+        if (isHover) return $"€{value.ToString("N2", CultureInfo.GetCultureInfo("en-GB"))}";
+        return $"€{value.ToCompact(CultureInfo.GetCultureInfo("en-GB"))}";
     }
 
     [Display(Name = "Y-axis labels")]
