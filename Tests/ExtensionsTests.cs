@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Globalization;
 using Blazura.Extensions;
 using Blazura;
 
@@ -57,14 +58,28 @@ public class IntExtensionTests
     [Fact]
     public void ToSimple_Thousands_ReturnsK()
     {
-        Assert.Equal("18,4k", 18420.ToSimple());
+        var separator = CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator;
+        Assert.Equal($"18{separator}4k", 18420.ToSimple());
         Assert.Equal("2k", 2000.ToSimple());
+    }
+
+    [Fact]
+    public void ToSimple_InvariantCulture_UsesDot()
+    {
+        Assert.Equal("18.4k", 18420.ToSimple(CultureInfo.InvariantCulture));
     }
 
     [Fact]
     public void ToSimple_Millions_ReturnsM()
     {
         Assert.Equal("1m", 1000000.ToSimple());
+    }
+
+    [Fact]
+    public void ToSimple_Culture_CanBeChanged()
+    {
+        Assert.Equal("18,4k", 18420.ToSimple(new CultureInfo("de-DE")));
+        Assert.Equal("18.4k", 18420.ToSimple(new CultureInfo("en-US")));
     }
 }
 
