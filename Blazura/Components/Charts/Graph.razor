@@ -113,9 +113,6 @@
     [Parameter]
     public bool XAxisLabels { get; set; } = true;
 
-    [Parameter]
-    public int AnimationDuration { get; set; } = 600;
-
     private List<double> previousValues = [];
     private List<double> animationFrom = [];
     private bool hasPendingAnimation;
@@ -136,7 +133,7 @@
         if (hasPendingAnimation && Data is not null)
         {
             await JSRuntime.InvokeVoidAsync("animateGraph", "graph-" + this.GetHashCode(),
-                animationFrom.ToArray(), values.ToArray(), AnimationDuration,
+                animationFrom.ToArray(), values.ToArray(),
                 YAxisLabels, XAxisLabels,
                 Labels(false), Labels(true), ValueLabels(true), AxisValueLabels());
             previousValues = values;

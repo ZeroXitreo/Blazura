@@ -37,10 +37,8 @@
     <code>ValueFormatter</code> can customize both, taking a value and
     whether it is for the hover (e.g. adding a <code>"€"</code> prefix).
     <code>YAxisLabels</code>
-    and <code>XAxisLabels</code> toggle the axes; when on, they hide
-    below 200px. Changing <code>Data</code> animates over
-    <code>AnimationDuration</code> milliseconds (default 600; 0 is
-    instant).
+    and <code>XAxisLabels</code> toggle the axes; when on, they show
+    only when there is room for them.
 </p>
 
 <h2>Inputs</h2>
@@ -95,17 +93,12 @@
         <tr>
             <td><code>YAxisLabels</code></td>
             <td><code>true</code></td>
-            <td>Y tick numbers (hidden &lt; 200px)</td>
+            <td>Y tick numbers (needs room for two ticks)</td>
         </tr>
         <tr>
             <td><code>XAxisLabels</code></td>
             <td><code>true</code></td>
-            <td>X tick numbers (hidden &lt; 200px)</td>
-        </tr>
-        <tr>
-            <td><code>AnimationDuration</code></td>
-            <td><code>600</code></td>
-            <td>ms when <code>Data</code> changes; 0 is instant</td>
+            <td>X tick numbers (needs room for the widest label)</td>
         </tr>
     </tbody>
 </SimpleTable>

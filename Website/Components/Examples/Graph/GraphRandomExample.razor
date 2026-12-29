@@ -5,7 +5,7 @@
 
 <VStack>
     <Graph Data="data" LabelFormatter="FormatLabel" ValueFormatter="FormatValue" YAxisLabels="showYAxis"
-           XAxisLabels="showXAxis" AnimationDuration="animationDuration" />
+           XAxisLabels="showXAxis" />
     <HStack>
         <Button OnClick="() => SetShape(Shape.Rising)" Style="Style.Glass">Rising</Button>
         <Button OnClick="() => SetShape(Shape.Falling)" Style="Style.Glass">Falling</Button>
@@ -24,10 +24,6 @@
         <SwitchField @bind-Value="showXAxis">
             Show the x-axis tick numbers.
         </SwitchField>
-    </HStack>
-    <HStack>
-        <Button OnClick="() => animationDuration = 600" Style="Style.Glass">Animated</Button>
-        <Button OnClick="() => animationDuration = 0" Style="Style.Glass">Instant</Button>
     </HStack>
 </VStack>
 
@@ -55,8 +51,6 @@
 
     [Display(Name = "X-axis labels")]
     private bool showXAxis = true;
-
-    private int animationDuration = 600;
 
     protected override void OnInitialized() => GenerateData();
 
