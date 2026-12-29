@@ -1,0 +1,52 @@
+@inherits BunitContext
+
+@code {
+    [Fact]
+    public void Renders_Title_And_Description()
+    {
+        var cut = Render(@<Tooltip Title="Heading" Description="Details">
+            <span>trigger</span>
+        </Tooltip>);
+
+        Assert.Contains("TooltipTitle", cut.Find(".TooltipTitle").ClassList);
+        Assert.Equal("Heading", cut.Find(".TooltipTitle").TextContent);
+        Assert.Contains("TooltipDescription", cut.Find(".TooltipDescription").ClassList);
+        Assert.Equal("Details", cut.Find(".TooltipDescription").TextContent);
+        Assert.Contains("Bottom", cut.Find(".TooltipAnchor").ClassList);
+    }
+
+    [Fact]
+    public void Renders_Anchor_Top()
+    {
+        var cut = Render(@<Tooltip Title="Heading" Anchor="Anchor.Top">
+            <span>trigger</span>
+        </Tooltip>);
+
+        Assert.Contains("Top", cut.Find(".TooltipAnchor").ClassList);
+        Assert.Equal("Heading", cut.Find(".TooltipTitle").TextContent);
+    }
+
+    [Fact]
+    public void Renders_Image_When_ImageSrc_Set()
+    {
+        var cut = Render(@<Tooltip ImageSrc="/images/img.png" Title="Heading">
+            <span>trigger</span>
+        </Tooltip>);
+
+        var image = cut.Find(".TooltipImage");
+        Assert.Equal("/images/img.png", image.GetAttribute("src"));
+        Assert.Equal("Heading", cut.Find(".TooltipTitle").TextContent);
+    }
+
+    [Fact]
+    public void Omits_Title_And_Description_When_Not_Set()
+    {
+        var cut = Render(@<Tooltip>
+            <span>trigger</span>
+        </Tooltip>);
+
+        Assert.Empty(cut.FindAll(".TooltipTitle"));
+        Assert.Empty(cut.FindAll(".TooltipDescription"));
+        Assert.Equal("trigger", cut.Find(".Tooltip div").TextContent);
+    }
+}
